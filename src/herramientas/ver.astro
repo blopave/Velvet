@@ -1,0 +1,183 @@
+---
+// Herramienta de trabajo (solo dev): muestra el sitio en MOBILE y DESKTOP lado a lado,
+// en vivo, dentro de una sola ventana. Botones para cambiar qué página miramos.
+// La fila de VERSIONES (src/data/versiones.ts) cambia qué variante del home se ve.
+import { versiones } from './versiones';
+import { LETRAS } from '../versiones/_comun/letras';
+const targets = [
+  { href: '/', label: 'Sitio' },
+  { href: '/project/netflix-di-maria-romper-la-pared', label: 'Página de proyecto' },
+];
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Velvet — versiones</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root { --bg:#0a0a0c; --panel:#131317; --ink:#e9eaee; --soft:#8a8c95; --hair:#26262e; --acc:#24e2e8;
+        --mono:ui-monospace,'SF Mono',Menlo,monospace; }
+      * { box-sizing:border-box; margin:0; }
+      html,body { height:100%; }
+      body { background:var(--bg); color:var(--ink); font-family:var(--mono); overflow:hidden; }
+      .bar { display:flex; align-items:center; gap:.6rem; height:52px; padding:0 1rem; border-bottom:1px solid var(--hair);
+        background:var(--panel); }
+      .bar .title { font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:var(--soft); margin-right:.6rem; }
+      .bar button { appearance:none; font:inherit; font-size:.68rem; letter-spacing:.06em; cursor:pointer;
+        color:var(--soft); background:transparent; border:1px solid var(--hair); border-radius:999px; padding:.42rem .85rem;
+        transition:color .2s, border-color .2s, background .2s; }
+      .bar button:hover { color:var(--ink); border-color:var(--soft); }
+      .bar button.on { color:#06131a; background:var(--acc); border-color:var(--acc); }
+      .bar .reload { margin-left:auto; }
+      /* fila de versiones: sólo con el target "Sitio" */
+      .vers { display:flex; align-items:center; gap:.5rem; min-height:44px; padding:.35rem 1rem; border-bottom:1px solid var(--hair);
+        background:#0e0e12; }
+      .vers[hidden] { display:none; }
+      .vers { flex-wrap:wrap; }
+      .vers .lbl { font-size:.62rem; letter-spacing:.18em; text-transform:uppercase; color:var(--soft); margin-right:.4rem; }
+      .vers button { appearance:none; font:inherit; font-size:.68rem; letter-spacing:.06em; cursor:pointer;
+        color:var(--soft); background:transparent; border:1px solid var(--hair); border-radius:6px; padding:.36rem .75rem;
+        transition:color .2s, border-color .2s, background .2s; }
+      .vers button:hover { color:var(--ink); border-color:var(--soft); }
+      .vers button.on { color:var(--ink); border-color:var(--acc); background:rgba(36,226,232,.08); }
+      .vers .desc { margin-left:.8rem; font-size:.68rem; color:var(--soft); line-height:1.4; max-width:70ch; }
+
+      body { display:flex; flex-direction:column; }
+      .stage { display:flex; gap:1.4rem; flex:1; min-height:0; padding:1.4rem; align-items:center; justify-content:center; }
+      .col { display:flex; flex-direction:column; align-items:center; gap:.7rem; height:100%; }
+      .col .cap { font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:var(--soft); }
+      .screen { position:relative; overflow:hidden; background:#000; border:1px solid var(--hair);
+        box-shadow:0 30px 80px rgba(0,0,0,.5); }
+      /* el iframe se renderiza a su tamaño real y lo escalamos para que entre en el panel */
+      .screen iframe { position:absolute; top:0; left:0; border:0; transform-origin:top left; background:#000; }
+
+      .col--mobile { flex:0 0 auto; }
+      .col--mobile .screen { border-radius:26px; padding:0; }
+      .col--desktop { flex:0 0 auto; }
+      .col--desktop .screen { border-radius:8px; }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <span class="title">Velvet · mobile + desktop</span>
+      {targets.map((t) => (
+        <button type="button" data-href={t.href}>{t.label}</button>
+      ))}
+      <button type="button" class="reload" data-reload>↻ recargar</button>
+    </div>
+    <div class="vers" data-vers>
+      <span class="lbl">Versión</span>
+      {versiones.map((v, i) => (
+        <button type="button" data-ver={v.href} data-desc={v.desc}>{i + 1}. {v.label}</button>
+      ))}
+      <span class="desc" data-desc-out></span>
+    </div>
+    <div class="vers" data-tipos>
+      <span class="lbl">Tipografía</span>
+      <button type="button" data-tipo="" data-nom="Gloock (VELVET) + Anton (títulos, como afiche) + Cormorant itálica (acentos) + Inter (texto y rótulos)">Mix 2</button>
+      {Object.entries(LETRAS).map(([k, L]) => (
+        <button type="button" data-tipo={k} data-nom={L.nombre}>{L.boton}</button>
+      ))}
+      <span class="desc" data-tipo-out></span>
+    </div>
+
+    <div class="stage">
+      <div class="col col--mobile">
+        <span class="cap">mobile · 390 × 844</span>
+        <div class="screen" data-screen="mobile"><iframe data-frame="mobile" title="mobile"></iframe></div>
+      </div>
+      <div class="col col--desktop">
+        <span class="cap">desktop · 1440</span>
+        <div class="screen" data-screen="desktop"><iframe data-frame="desktop" title="desktop"></iframe></div>
+      </div>
+    </div>
+
+    <script>
+      const MW = 390, MH = 844, DW = 1440, DH = 900;
+      const qs = new URLSearchParams(location.search);
+      let current = qs.get('u') || '/';
+      // compat: ?u=/v/xxx → target Sitio + esa versión
+      let version = qs.get('v') || (current.startsWith('/v/') ? current : (document.querySelector('[data-ver]') as HTMLElement | null)?.dataset.ver || '/');
+      if (current.startsWith('/v/')) current = '/';
+
+      const mFrame = document.querySelector('[data-frame="mobile"]');
+      const dFrame = document.querySelector('[data-frame="desktop"]');
+      const mScreen = document.querySelector('[data-screen="mobile"]');
+      const dScreen = document.querySelector('[data-screen="desktop"]');
+      const btns = Array.from(document.querySelectorAll('.bar button[data-href]'));
+      const vers = document.querySelector('[data-vers]');
+      const vbtns = Array.from(document.querySelectorAll('[data-ver]'));
+      const tbtns = Array.from(document.querySelectorAll('[data-tipo]'));
+      const descOut = document.querySelector('[data-desc-out]');
+      const tipos = document.querySelector('[data-tipos]');
+      const tipoOut = document.querySelector('[data-tipo-out]');
+      let tipo = qs.get('t') || '';
+      if (!tbtns.some((b) => b.dataset.tipo === tipo)) tipo = '';
+
+      // fija el tamaño real del iframe; el .screen se escala para contenerlo
+      mFrame.style.width = MW + 'px'; mFrame.style.height = MH + 'px';
+      dFrame.style.width = DW + 'px'; dFrame.style.height = DH + 'px';
+
+      function fit() {
+        const stage = document.querySelector('.stage');
+        const sc = getComputedStyle(stage);
+        const availW = stage.clientWidth - parseFloat(sc.paddingLeft) - parseFloat(sc.paddingRight);
+        const availH = stage.clientHeight - parseFloat(sc.paddingTop) - parseFloat(sc.paddingBottom);
+        const gap = parseFloat(sc.columnGap) || 0;
+        // espacio vertical que queda para el marco: columna menos etiqueta + su gap, medidos
+        const frameH = (screen) => {
+          const col = screen.parentElement;
+          const cap = col.querySelector('.cap').getBoundingClientRect().height;
+          return availH - cap - (parseFloat(getComputedStyle(col).rowGap) || 0);
+        };
+        // mobile primero: lo manda el alto (en ventanas angostas, también el ancho)
+        const mScale = Math.max(0.05, Math.min(1, frameH(mScreen) / MH, (availW * 0.3) / MW));
+        mFrame.style.transform = `scale(${mScale})`;
+        mScreen.style.width = MW * mScale + 'px';
+        mScreen.style.height = MH * mScale + 'px';
+        // desktop: usa el ancho restante y el alto disponible, lo que limite primero
+        const dAvailW = availW - MW * mScale - gap;
+        const dScale = Math.max(0.05, Math.min(dAvailW / DW, frameH(dScreen) / DH));
+        dFrame.style.transform = `scale(${dScale})`;
+        dScreen.style.width = DW * dScale + 'px';
+        dScreen.style.height = DH * dScale + 'px';
+      }
+
+      // el target "Sitio" muestra la versión elegida; los demás targets ignoran la fila de versiones
+      const resolved = () => (current === '/' ? version + (tipo ? `?t=${tipo}` : '') : current);
+      function load(href) {
+        current = href;
+        const src = resolved();
+        mFrame.src = src; dFrame.src = src;
+        btns.forEach((b) => b.classList.toggle('on', b.dataset.href === href));
+        vers.hidden = href !== '/';
+        vbtns.forEach((b) => b.classList.toggle('on', b.dataset.ver === version));
+        tipos.hidden = href !== '/';
+        tbtns.forEach((b) => b.classList.toggle('on', b.dataset.tipo === tipo));
+        const ton = tbtns.find((b) => b.dataset.tipo === tipo); tipoOut.textContent = ton ? ton.dataset.nom : '';
+        const on = vbtns.find((b) => b.dataset.ver === version); descOut.textContent = on ? on.dataset.desc : '';
+        const u = new URL(location.href); u.searchParams.set('u', href);
+        if (href === '/' && version !== '/') u.searchParams.set('v', version); else u.searchParams.delete('v');
+        if (tipo) u.searchParams.set('t', tipo); else u.searchParams.delete('t');
+        history.replaceState({}, '', u);
+        fit();
+      }
+
+      btns.forEach((b) => b.addEventListener('click', () => load(b.dataset.href)));
+      // cada versión arranca SIEMPRE en su home (entrada), nunca en un proyecto abierto
+      vbtns.forEach((b) => b.addEventListener('click', () => { version = b.dataset.ver; load('/'); }));
+      // tipografía: se aplica a la versión elegida, en las dos pantallas a la vez
+      tbtns.forEach((b) => b.addEventListener('click', () => { tipo = b.dataset.tipo; load('/'); }));
+      if (version.startsWith('/v/tipos')) version = (document.querySelector('[data-ver]') as HTMLElement).dataset.ver;
+      // recarga real (mismo path + hash no recargaría por src)
+      document.querySelector('[data-reload]').addEventListener('click', () => [mFrame, dFrame].forEach((f) => {
+        f.src = 'about:blank'; requestAnimationFrame(() => { f.src = resolved(); }); }));   // recargar = volver al home
+      addEventListener('resize', fit);
+      new ResizeObserver(fit).observe(document.documentElement);
+      load(current); fit();
+    </script>
+  </body>
+</html>
