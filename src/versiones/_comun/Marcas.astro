@@ -1,0 +1,93 @@
+---
+// Las marcas con las que trabaja Velvet, con sus logos (pedido de Pablo, 22 dic 2026: generan reconocimiento automático).
+// Lista = `clients` de src/data/projects.ts; rótulo "Filmamos para" del sitio original. Logos en public/marcas/*.png
+// (blancos, recortados; se tiñen de crema con mask). Todos con el mismo peso visual: el alto se ajusta según lo ancho del logo.
+// En desktop, al señalar una marca su logo se enciende y de fondo aparece la pieza que Velvet hizo para ella.
+import { getImage } from 'astro:assets';
+import { clients, projects } from '../../data/projects';
+import { getProjectPoster } from '../../utils/projectImages';
+
+const ARCHIVO: Record<string, [string, number]> = {   // archivo y proporción (ancho / alto) del logo recortado
+  'Netflix': ['netflix', 1111 / 300], 'HBO Max': ['hbo-max', 416 / 300], 'Puma': ['puma', 964 / 300], 'Visa': ['visa', 926 / 300],
+  'Under Armour': ['under-armour', 512 / 300], 'EA Sports': ['ea-sports', 1], 'Corona': ['corona', 552 / 300], 'Danone': ['danone', 269 / 300],
+  'Star+': ['star-plus', 1051 / 300], 'Betano': ['betano', 1385 / 300], 'DirecTV': ['directv', 1498 / 283], 'Vista Energy': ['vista-energy', 1108 / 300],
+};
+const marcas = await Promise.all(clients.map(async (c) => {
+  const [archivo, asp] = ARCHIVO[c.name] ?? ['', 3];
+  const pieza = projects.find((p) => p.client === c.name);
+  const local = pieza ? getProjectPoster(pieza.slug) : null;
+  const fondo = local ? (await getImage({ src: local, width: 1600, format: 'webp' })).src : '';
+  // mismo peso visual: los anchos más bajos, los cuadrados más altos
+  const alto = (1 / Math.pow(asp, 0.52)).toFixed(3);
+  return { name: c.name, archivo, asp, alto, fondo, slug: pieza?.slug ?? '' };
+}));
+---
+<section class="marcas" aria-label="Filmamos para">
+  <div class="marcas-fondo" aria-hidden="true">
+    {marcas.map((m, i) => m.fondo && (<img data-m={i} data-src={m.fondo} alt="" decoding="async" />))}
+  </div>
+  <p class="marcas-rot">Filmamos para</p>
+  <ul class="marcas-grilla">
+    {marcas.map((m, i) => (
+      <li class="marca" data-i={i} style={`--asp:${m.asp.toFixed(3)};--alto:${m.alto}`}>
+        {m.slug
+          ? <a href={`/project/${m.slug}`} aria-label={m.name}><span class="logo" style={`--src:url(/marcas/${m.archivo}.png)`}></span></a>
+          : <span class="logo" role="img" aria-label={m.name} style={`--src:url(/marcas/${m.archivo}.png)`}></span>}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style is:global>
+  .marcas { position:relative; z-index:25; overflow:hidden; background:var(--bk,#0b0806); color:var(--ink,#F4ECD8);
+    padding:clamp(6rem,13vw,11rem) var(--pad,1.5rem) clamp(3rem,6vw,5rem); }
+  .marcas-fondo { position:absolute; inset:0; pointer-events:none; }
+  .marcas-fondo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1.08);
+    filter:saturate(.8) brightness(.38) blur(2px); transition:opacity .7s, transform 2.4s cubic-bezier(.2,.7,.2,1); }
+  .marcas-fondo img.on { opacity:1; transform:scale(1); }
+  .marcas-fondo::after { content:''; position:absolute; inset:0;
+    background:radial-gradient(120% 90% at 50% 50%, transparent 30%, var(--bk,#0b0806) 100%),
+      linear-gradient(0deg, var(--bk,#0b0806) 0%, transparent 22%); }
+  .marcas-rot { position:relative; font-family:var(--mono,'JetBrains Mono',monospace); font-size:.64rem; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--mu,#8A8076); display:flex; align-items:center; justify-content:center; gap:.8rem; margin-bottom:clamp(2.4rem,5vw,4rem); }
+  .marcas-rot::before, .marcas-rot::after { content:''; width:32px; height:1px; background:currentColor; }
+
+  .marcas-grilla { position:relative; list-style:none; display:grid; grid-template-columns:repeat(4, 1fr); max-width:1280px; margin:0 auto;
+    border-top:1px solid rgba(244,236,216,.12); border-left:1px solid rgba(244,236,216,.12); }
+  .marca { border-right:1px solid rgba(244,236,216,.12); border-bottom:1px solid rgba(244,236,216,.12); aspect-ratio:16 / 9; display:grid; place-items:center;
+    --h:clamp(30px, 5.6vw, 74px); }
+  .marca a, .marca > .logo { display:grid; place-items:center; width:100%; height:100%; outline:none; }
+  .marca .logo { display:block; width:min(calc(var(--h) * var(--alto) * var(--asp)), 76%); aspect-ratio:var(--asp); height:auto;
+    background:var(--ink,#F4ECD8); -webkit-mask:var(--src) center / contain no-repeat; mask:var(--src) center / contain no-repeat;
+    opacity:0; transform:translateY(14px); transition:opacity .8s, transform 1s cubic-bezier(.2,.7,.2,1), background-color .4s; }
+  .marcas.ver .marca .logo { opacity:.9; transform:none; }
+  .marca a:focus-visible .logo { opacity:1; background:#fff; }
+  @media (hover: hover) {
+    .marcas.ver .marcas-grilla:hover .marca .logo { opacity:.22; }
+    .marcas.ver .marcas-grilla .marca:hover .logo { opacity:1; background:#fff; transform:scale(1.06); }
+    .marca { transition:background-color .4s; }
+    .marca:hover { background:rgba(244,236,216,.03); }
+  }
+  @media (max-width: 900px) { .marcas-grilla { grid-template-columns:repeat(3, 1fr); } .marca { --h:clamp(26px, 7.4vw, 60px); } }
+  @media (max-width: 560px) { .marcas-grilla { grid-template-columns:repeat(2, 1fr); } .marca { aspect-ratio:3 / 2; --h:clamp(32px, 13vw, 58px); } }
+  @media (prefers-reduced-motion: reduce) { .marca .logo { opacity:.9; transform:none; transition:none; } }
+</style>
+
+<script>
+  const sec = document.querySelector('.marcas') as HTMLElement | null;
+  if (sec) {
+    const items = Array.from(sec.querySelectorAll<HTMLElement>('.marca'));
+    items.forEach((el, i) => { (el.querySelector('.logo') as HTMLElement).style.transitionDelay = `${i * 60}ms`; });
+    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { sec.classList.add('ver'); io.disconnect();
+      setTimeout(() => items.forEach((el) => { (el.querySelector('.logo') as HTMLElement).style.transitionDelay = ''; }), 1800); } },
+      { threshold: .2 });
+    io.observe(sec);
+    // de fondo, la pieza de la marca señalada
+    const fondos = Array.from(sec.querySelectorAll<HTMLImageElement>('.marcas-fondo img'));
+    if (matchMedia('(hover: hover)').matches) items.forEach((el) => {
+      const img = fondos.find((f) => f.dataset.m === el.dataset.i);
+      el.addEventListener('mouseenter', () => { if (!img) return; if (!img.src) img.src = img.dataset.src!; fondos.forEach((f) => f.classList.toggle('on', f === img)); });
+      el.addEventListener('mouseleave', () => fondos.forEach((f) => f.classList.remove('on')));
+    });
+  }
+</script>
