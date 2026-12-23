@@ -105,11 +105,6 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://velvetcc.com').toStri
     <!-- Film Grain Overlay -->
     <div class="grain"></div>
 
-    <!-- Custom Cursor -->
-    <div class="cursor" id="cursor" aria-hidden="true">
-      <span class="cursor-text" id="cursorText"></span>
-    </div>
-    <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
     <!-- Preloader -->
     <div class="preloader" id="preloader">
@@ -140,7 +135,7 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://velvetcc.com').toStri
           rel="noopener noreferrer"
           class="credit-logo-link"
           aria-label="Visit blopavela.com"
-          data-cursor="view"
+         
         >
           <span class="credit-logo">blo pa/</span>
           <span class="credit-arrow" aria-hidden="true">↗</span>
@@ -196,7 +191,7 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://velvetcc.com').toStri
       </nav>
 
       <div class="menu-overlay-footer">
-        <a href="mailto:juan.rojas@velvetcc.com" class="menu-overlay-email" data-cursor="send">
+        <a href="mailto:juan.rojas@velvetcc.com" class="menu-overlay-email">
           juan.rojas@velvetcc.com
         </a>
         <div class="menu-overlay-location">Buenos Aires &middot; Est. 2018</div>
@@ -219,73 +214,6 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://velvetcc.com').toStri
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add((time) => { lenis.raf(time * 1000); });
       gsap.ticker.lagSmoothing(0);
-
-      // ---- Contextual Cursor ----
-      const cursor = document.getElementById('cursor')!;
-      const cursorText = document.getElementById('cursorText')!;
-      const cursorRing = document.getElementById('cursorRing')!;
-
-      const CURSOR_LABELS: Record<string, { es: string; en: string }> = {
-        view: { es: 'Ver', en: 'View' },
-        play: { es: 'Play', en: 'Play' },
-        reel: { es: 'Reel', en: 'Reel' },
-        send: { es: 'Enviar', en: 'Send' },
-        explore: { es: 'Ver', en: 'View' },
-        drag: { es: 'Arrastrar', en: 'Drag' },
-        next: { es: 'Siguiente', en: 'Next' },
-      };
-
-      let mouseX = 0, mouseY = 0;
-      let ringX = 0, ringY = 0;
-
-      // quickTo creates ONE optimized setter — no new tween per mousemove
-      const cursorXTo = gsap.quickTo(cursor, 'x', { duration: 0.12, ease: 'power2.out' });
-      const cursorYTo = gsap.quickTo(cursor, 'y', { duration: 0.12, ease: 'power2.out' });
-
-      document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        cursorXTo(mouseX);
-        cursorYTo(mouseY);
-      });
-
-      function updateRing() {
-        ringX += (mouseX - ringX) * 0.14;
-        ringY += (mouseY - ringY) * 0.14;
-        gsap.set(cursorRing, { x: ringX, y: ringY });
-        requestAnimationFrame(updateRing);
-      }
-      updateRing();
-
-      // Generic hover (any link/button without data-cursor): subtle ring grow
-      const interactives = document.querySelectorAll<HTMLElement>('a, button, .work-item, .service-item, [data-cursor]');
-      interactives.forEach(el => {
-        const ctx = el.dataset.cursor;
-
-        el.addEventListener('mouseenter', () => {
-          if (ctx && CURSOR_LABELS[ctx]) {
-            const lang = (document.documentElement.lang || 'es') as 'es' | 'en';
-            cursorText.textContent = CURSOR_LABELS[ctx][lang] || CURSOR_LABELS[ctx].es;
-            cursor.classList.add('is-context');
-            cursorRing.classList.add('is-context');
-          } else {
-            cursorRing.classList.add('is-hover');
-          }
-        });
-
-        el.addEventListener('mouseleave', () => {
-          cursor.classList.remove('is-context');
-          cursorRing.classList.remove('is-context', 'is-hover');
-          cursorText.textContent = '';
-        });
-      });
-
-      // Hide cursor on touch
-      if ('ontouchstart' in window) {
-        cursor.style.display = 'none';
-        cursorRing.style.display = 'none';
-        document.documentElement.style.cursor = 'auto';
-      }
 
       // ---- Nav Scroll Behavior ----
       const nav = document.querySelector<HTMLElement>('.nav');
@@ -654,18 +582,33 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://velvetcc.com').toStri
         const vignette = heroSection?.querySelector<HTMLElement>('.hero-cutout-vignette') ?? null;
         if (!heroSection || !overlay || !text) return;
 
-        // Mobile: smaller base + peak so the wordmark fits in portrait viewBox
-        // (SVG viewBox is 16:9 with slice — large text crops sides on narrow screens)
-        const isMobile = window.innerWidth < 768;
-        const baseFontSize = isMobile ? 130 : 320;
-        const peakFontSize = isMobile ? 400 : 880;
-        const fontDelta = peakFontSize - baseFontSize;
-        text.setAttribute('font-size', String(baseFontSize));
-
         // Track last applied values to skip redundant DOM writes (font-size triggers SVG layout)
         let lastFontSize = -1;
         let lastOverlayOpacity = -1;
         let lastVignetteOpacity = -1;
+
+        // VELVET entra entero en cualquier pantalla: se mide el largo real del texto y se ajusta al ancho visible del
+        // viewBox (16:9 con slice). El interletrado va en proporción al cuerpo (fijo en -12 se pisaban las letras al achicar).
+        const TRACK = -12 / 320;
+        const setSize = (fs: number) => { text.setAttribute('font-size', String(fs)); text.setAttribute('letter-spacing', (fs * TRACK).toFixed(2)); };
+        let baseFontSize = 320, peakFontSize = 880, fontDelta = 560;
+        const measure = () => {
+          const isMobile = window.innerWidth < 768;
+          const vbScale = Math.max(window.innerWidth / 1600, window.innerHeight / 900);
+          const visibleW = window.innerWidth / vbScale;
+          setSize(320);
+          const len320 = (text as unknown as SVGTextContentElement).getComputedTextLength() || 1400;
+          baseFontSize = Math.min(320, Math.round(320 * (visibleW * (isMobile ? 0.88 : 0.78)) / len320));
+          peakFontSize = Math.round(baseFontSize * (isMobile ? 3.4 : 2.75));
+          fontDelta = peakFontSize - baseFontSize;
+          setSize(baseFontSize);
+        };
+        measure();
+        document.fonts?.ready.then(() => { measure(); lastFontSize = -1; });
+        // sólo cuando cambia el ancho (en el celular, la barra del navegador cambia el alto al scrollear)
+        let rT = 0, lastW = window.innerWidth;
+        window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth;
+          clearTimeout(rT); rT = window.setTimeout(() => { measure(); lastFontSize = -1; ScrollTrigger.refresh(); }, 150); });
 
         ScrollTrigger.create({
           trigger: heroSection,
@@ -682,7 +625,7 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://velvetcc.com').toStri
             const eased = Math.pow(growProgress, 0.78);
             const fontSize = Math.round(baseFontSize + eased * fontDelta);
             if (fontSize !== lastFontSize) {
-              text.setAttribute('font-size', String(fontSize));
+              setSize(fontSize);
               lastFontSize = fontSize;
             }
 

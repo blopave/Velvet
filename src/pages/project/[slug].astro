@@ -120,7 +120,7 @@ const projectJsonLd = {
       <div class="project-hero-gradient"></div>
 
       {project.videoId && (
-        <button class="project-hero-play" id="projectHeroPlay" type="button" aria-label="Reproducir" data-cursor="play">
+        <button class="project-hero-play" id="projectHeroPlay" type="button" aria-label="Reproducir">
           <span class="project-hero-play-circle">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
           </span>
@@ -289,7 +289,7 @@ const projectJsonLd = {
 
   <!-- Next Project (large cinematic card) -->
   <section class="project-next-section">
-    <a href={`/project/${nextProject.slug}`} class="project-next-card" data-cursor="next">
+    <a href={`/project/${nextProject.slug}`} class="project-next-card">
       {(() => {
         const localNext = getProjectPoster(nextProject.slug);
         if (localNext) {
