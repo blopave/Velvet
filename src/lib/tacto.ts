@@ -138,7 +138,7 @@ export function tacto(canvas: HTMLCanvasElement, palabra = 'VELVET', fuente = "8
           const cx = (px + dx * s / steps) * F.width, cy = (py + dy * s / steps) * F.height;
           const g = fx.createRadialGradient(cx, cy, 0, cx, cy, R);
           const c = `rgba(${Math.round(128 + nx * 127)},${Math.round(128 + ny * 127)},128,`;
-          g.addColorStop(0, c + (coarse ? '0.8)' : '0.68)'));   // huella algo más marcada (antes .55): se lee también en pantallas oscuras g.addColorStop(1, c + '0)');
+          g.addColorStop(0, c + '0.55)'); g.addColorStop(1, c + '0)');
           fx.fillStyle = g; fx.fillRect(cx - R, cy - R, R * 2, R * 2);
         }
       }
@@ -150,11 +150,6 @@ export function tacto(canvas: HTMLCanvasElement, palabra = 'VELVET', fuente = "8
   addEventListener('pointermove', onMove, { passive: true });
   addEventListener('pointerdown', onMove, { passive: true });
   addEventListener('pointerup', onLeave, { passive: true });
-  // en el celular el dedo también peina mientras la página baja (el navegador corta los pointermove al empezar el scroll; los touchmove siguen)
-  const onTouch = (e: TouchEvent) => { const t = e.touches[0]; if (t) brush(t.clientX, t.clientY); };
-  addEventListener('touchstart', (e) => { px = -1; onTouch(e); }, { passive: true });
-  addEventListener('touchmove', onTouch, { passive: true });
-  addEventListener('touchend', onLeave, { passive: true });
   canvas.addEventListener('pointerleave', onLeave);
 
   const t0 = performance.now();
@@ -183,5 +178,5 @@ export function tacto(canvas: HTMLCanvasElement, palabra = 'VELVET', fuente = "8
   }
   raf = requestAnimationFrame(draw);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(draw); });
-  return { presion: (k: number) => { presionPedida = Math.max(0, Math.min(1, k)); if (!raf && visible) raf = requestAnimationFrame(draw); }, destruir: () => { alive = false; ro.disconnect(); io.disconnect(); removeEventListener('pointermove', onMove); removeEventListener('touchmove', onTouch); } };
+  return { presion: (k: number) => { presionPedida = Math.max(0, Math.min(1, k)); if (!raf && visible) raf = requestAnimationFrame(draw); }, destruir: () => { alive = false; ro.disconnect(); io.disconnect(); removeEventListener('pointermove', onMove); } };
 }
