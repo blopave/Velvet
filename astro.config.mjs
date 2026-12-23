@@ -25,7 +25,7 @@ const versionesDev = {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://velvetcc.com',
-  integrations: [versionesDev, sitemap({ filter: (p) => !p.includes('/v/') && !p.endsWith('/ver/') })],
+  integrations: [versionesDev, sitemap({ filter: (p) => !p.includes('/v/') && !p.endsWith('/ver/') && !p.includes('/presentacion') })],
   vite: {
     plugins: [tailwindcss()]
   }

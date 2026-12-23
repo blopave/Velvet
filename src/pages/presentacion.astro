@@ -1,0 +1,141 @@
+---
+// Presentación para mostrar el sitio (Juan / clientes): el sitio en vivo en CELULAR y COMPU,
+// con selector para ver ambas, sólo celular o sólo compu, y qué página mirar.
+// Es como /ver (herramienta de dev) pero pública y con la estética de Velvet. noindex y fuera del sitemap.
+const paginas = [
+  { href: '/', label: 'Home' },
+  { href: '/project/netflix-di-maria-romper-la-pared', label: 'Página de proyecto' },
+];
+const vistas = [
+  { id: 'ambas', label: 'Ambas' },
+  { id: 'celular', label: 'Celular' },
+  { id: 'compu', label: 'Compu' },
+];
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Velvet — presentación</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Gloock&display=swap" rel="stylesheet" />
+    <style>
+      :root { --bg:#0b0907; --panel:#120f0c; --ink:#F4ECD8; --mu:#8A8076; --hair:rgba(244,236,216,.12); --acc:#d4b08a;
+        --mono:ui-monospace,'SF Mono',Menlo,monospace; }
+      * { box-sizing:border-box; margin:0; }
+      html,body { height:100%; }
+      body { background:radial-gradient(120% 90% at 50% 0%, #1a100c 0%, var(--bg) 60%); color:var(--ink); font-family:var(--mono);
+        overflow:hidden; display:flex; flex-direction:column; }
+      .bar { display:flex; align-items:center; gap:1.4rem; min-height:60px; padding:.6rem 1.4rem; border-bottom:1px solid var(--hair);
+        background:rgba(18,15,12,.8); flex-wrap:wrap; }
+      .marca { font-family:'Gloock',serif; font-size:1.35rem; letter-spacing:.02em; margin-right:auto; }
+      .grupo { display:flex; align-items:center; gap:.2rem; padding:.22rem; border:1px solid var(--hair); border-radius:999px; }
+      .grupo button { appearance:none; font:inherit; font-size:.64rem; letter-spacing:.16em; text-transform:uppercase; cursor:pointer;
+        color:var(--mu); background:transparent; border:0; border-radius:999px; padding:.5rem .95rem; transition:color .25s, background .25s; }
+      .grupo button:hover { color:var(--ink); }
+      .grupo button.on { color:#140f0a; background:var(--acc); }
+      .recargar { appearance:none; font:inherit; font-size:.64rem; letter-spacing:.16em; text-transform:uppercase; cursor:pointer;
+        color:var(--mu); background:transparent; border:1px solid var(--hair); border-radius:999px; padding:.58rem .95rem; transition:color .25s, border-color .25s; }
+      .recargar:hover { color:var(--ink); border-color:var(--mu); }
+
+      .stage { display:flex; gap:2rem; flex:1; min-height:0; padding:1.6rem; align-items:center; justify-content:center; }
+      .col { display:flex; flex-direction:column; align-items:center; gap:.8rem; height:100%; justify-content:center; }
+      .col[hidden] { display:none; }
+      .cap { font-size:.6rem; letter-spacing:.24em; text-transform:uppercase; color:var(--mu); }
+      .screen { position:relative; overflow:hidden; background:#000; border:1px solid var(--hair); box-shadow:0 40px 90px rgba(0,0,0,.55); }
+      .screen iframe { position:absolute; top:0; left:0; border:0; transform-origin:top left; background:#000; }
+      .col--mobile .screen { border-radius:28px; }
+      .col--desktop .screen { border-radius:10px; }
+
+      @media (max-width: 760px) {
+        .bar { gap:.7rem; padding:.7rem .9rem; justify-content:center; }
+        .marca { width:100%; text-align:center; margin:0; }
+        .grupo button { padding:.45rem .7rem; font-size:.58rem; letter-spacing:.12em; }
+        .recargar { display:none; }
+        .stage { padding:1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <span class="marca">Velvet</span>
+      <div class="grupo" role="group" aria-label="Vista">
+        {vistas.map((v) => <button type="button" data-vista={v.id}>{v.label}</button>)}
+      </div>
+      <div class="grupo" role="group" aria-label="Página">
+        {paginas.map((p) => <button type="button" data-href={p.href}>{p.label}</button>)}
+      </div>
+      <button type="button" class="recargar" data-recargar>↻ Recargar</button>
+    </div>
+
+    <div class="stage">
+      <div class="col col--mobile" data-col="celular">
+        <span class="cap">Celular</span>
+        <div class="screen" data-screen="mobile"><iframe data-frame="mobile" title="Velvet en celular"></iframe></div>
+      </div>
+      <div class="col col--desktop" data-col="compu">
+        <span class="cap">Compu</span>
+        <div class="screen" data-screen="desktop"><iframe data-frame="desktop" title="Velvet en compu"></iframe></div>
+      </div>
+    </div>
+
+    <script>
+      const MW = 390, MH = 844, DW = 1440, DH = 900;
+      const qs = new URLSearchParams(location.search);
+      const $ = (s: string) => document.querySelector(s) as HTMLElement;
+      const mFrame = $('[data-frame="mobile"]') as HTMLIFrameElement, dFrame = $('[data-frame="desktop"]') as HTMLIFrameElement;
+      const mScreen = $('[data-screen="mobile"]'), dScreen = $('[data-screen="desktop"]');
+      const mCol = $('[data-col="celular"]'), dCol = $('[data-col="compu"]');
+      const pBtns = Array.from(document.querySelectorAll<HTMLElement>('[data-href]'));
+      const vBtns = Array.from(document.querySelectorAll<HTMLElement>('[data-vista]'));
+      let pagina = pBtns.some((b) => b.dataset.href === qs.get('u')) ? qs.get('u')! : '/';
+      // en un teléfono no entran las dos: arranca en «Celular»
+      let vista = ['ambas', 'celular', 'compu'].includes(qs.get('vista') || '') ? qs.get('vista')! : (innerWidth < 760 ? 'celular' : 'ambas');
+
+      mFrame.style.width = MW + 'px'; mFrame.style.height = MH + 'px';
+      dFrame.style.width = DW + 'px'; dFrame.style.height = DH + 'px';
+
+      function fit() {
+        const stage = $('.stage'), sc = getComputedStyle(stage);
+        const W = stage.clientWidth - parseFloat(sc.paddingLeft) - parseFloat(sc.paddingRight);
+        const H = stage.clientHeight - parseFloat(sc.paddingTop) - parseFloat(sc.paddingBottom);
+        const gap = parseFloat(sc.columnGap) || 0;
+        const capH = (col: HTMLElement) => col.querySelector('.cap')!.getBoundingClientRect().height + (parseFloat(getComputedStyle(col).rowGap) || 0);
+        let ms = 0;
+        if (vista !== 'compu') {
+          ms = Math.max(.05, Math.min(1, (H - capH(mCol)) / MH, (vista === 'ambas' ? W * .3 : W) / MW));
+          mFrame.style.transform = `scale(${ms})`; mScreen.style.width = MW * ms + 'px'; mScreen.style.height = MH * ms + 'px';
+        }
+        if (vista !== 'celular') {
+          const dW = vista === 'ambas' ? W - MW * ms - gap : W;
+          const ds = Math.max(.05, Math.min(1, dW / DW, (H - capH(dCol)) / DH));
+          dFrame.style.transform = `scale(${ds})`; dScreen.style.width = DW * ds + 'px'; dScreen.style.height = DH * ds + 'px';
+        }
+      }
+
+      function aplicar(recargar: boolean) {
+        mCol.hidden = vista === 'compu'; dCol.hidden = vista === 'celular';
+        if (recargar) { mFrame.src = pagina; dFrame.src = pagina; }
+        pBtns.forEach((b) => b.classList.toggle('on', b.dataset.href === pagina));
+        vBtns.forEach((b) => b.classList.toggle('on', b.dataset.vista === vista));
+        const u = new URL(location.href);
+        if (pagina === '/') u.searchParams.delete('u'); else u.searchParams.set('u', pagina);
+        u.searchParams.set('vista', vista);
+        history.replaceState({}, '', u);
+        fit();
+      }
+
+      pBtns.forEach((b) => b.addEventListener('click', () => { pagina = b.dataset.href!; aplicar(true); }));
+      vBtns.forEach((b) => b.addEventListener('click', () => { vista = b.dataset.vista!; aplicar(false); }));
+      $('[data-recargar]').addEventListener('click', () => [mFrame, dFrame].forEach((f) => {
+        f.src = 'about:blank'; requestAnimationFrame(() => { f.src = pagina; }); }));
+      addEventListener('resize', fit);
+      new ResizeObserver(fit).observe(document.documentElement);
+      aplicar(true);
+    </script>
+  </body>
+</html>
