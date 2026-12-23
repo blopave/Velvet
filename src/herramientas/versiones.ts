@@ -1,9 +1,8 @@
-// Versiones del home de Velvet, en src/versiones/<slug>.astro. Se sirven en /v/<slug> SÓLO en dev
-// (integración en astro.config.mjs) para compararlas en /ver. Desde el 22 dic 2026 Pablo sacó la Original del comparador (el sitio publicado sigue intacto).
+// Versiones del sitio para comparar en /ver (sólo dev). Cada una en src/versiones/<slug>.astro → /v/<slug>.
+// Desde el 23 dic 2026 el sitio oficial es el ex "Tacto" (src/pages): la 1 es siempre la Original = el sitio actual.
+// Las versiones nuevas importan lo común de src/lib (tacto.ts, proyector.ts) y src/components (Marcas, Cabeza).
 export interface Version { href: string; label: string; desc: string }
 
 export const versiones: Version[] = [
-  // 22 dic 2026 (noche): queda sólo Tacto; Función guardada en .versiones-guardadas/
-  // 22 dic 2026: Pablo borró las primeras Tacto y Función; quedan sus segundas versiones, renumeradas
-  { href: '/v/tacto', label: 'Tacto', desc: 'Tipografía Instrument Serif. VELVET grabado en terciopelo que se peina con el puntero; al bajar, la tela sube con el borde curvo; las piezas pasan con un pliegue de tela; los títulos van en contorno y el activo se llena con la película. Marcas con logos.' },
+  { href: '/', label: 'Original', desc: 'El sitio actual: VELVET grabado en terciopelo, índice de trabajos con la película en las letras, vuelta al rojo con marcas, lo que hacemos y el cierre.' },
 ];

@@ -3,7 +3,6 @@
 // en vivo, dentro de una sola ventana. Botones para cambiar qué página miramos.
 // La fila de VERSIONES (src/data/versiones.ts) cambia qué variante del home se ve.
 import { versiones } from './versiones';
-import { LETRAS } from '../versiones/_comun/letras';
 const targets = [
   { href: '/', label: 'Sitio' },
   { href: '/project/netflix-di-maria-romper-la-pared', label: 'Página de proyecto' },
@@ -74,14 +73,6 @@ const targets = [
         <button type="button" data-ver={v.href} data-desc={v.desc}>{i + 1}. {v.label}</button>
       ))}
       <span class="desc" data-desc-out></span>
-    </div>
-    <div class="vers" data-tipos>
-      <span class="lbl">Tipografía</span>
-      <button type="button" data-tipo="" data-nom="Gloock (VELVET) + Anton (títulos, como afiche) + Cormorant itálica (acentos) + Inter (texto y rótulos)">Mix 2</button>
-      {Object.entries(LETRAS).map(([k, L]) => (
-        <button type="button" data-tipo={k} data-nom={L.nombre}>{L.boton}</button>
-      ))}
-      <span class="desc" data-tipo-out></span>
     </div>
 
     <div class="stage">
@@ -155,9 +146,9 @@ const targets = [
         btns.forEach((b) => b.classList.toggle('on', b.dataset.href === href));
         vers.hidden = href !== '/';
         vbtns.forEach((b) => b.classList.toggle('on', b.dataset.ver === version));
-        tipos.hidden = href !== '/';
+        if (tipos) tipos.hidden = href !== '/';
         tbtns.forEach((b) => b.classList.toggle('on', b.dataset.tipo === tipo));
-        const ton = tbtns.find((b) => b.dataset.tipo === tipo); tipoOut.textContent = ton ? ton.dataset.nom : '';
+        const ton = tbtns.find((b) => b.dataset.tipo === tipo); if (tipoOut) tipoOut.textContent = ton ? ton.dataset.nom : '';
         const on = vbtns.find((b) => b.dataset.ver === version); descOut.textContent = on ? on.dataset.desc : '';
         const u = new URL(location.href); u.searchParams.set('u', href);
         if (href === '/' && version !== '/') u.searchParams.set('v', version); else u.searchParams.delete('v');

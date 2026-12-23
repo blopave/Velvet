@@ -1,0 +1,56 @@
+---
+// La cabeza de todas las páginas: título, descripción, imagen para compartir (Open Graph / Twitter), datos para Google,
+// favicons, tipografía (Mix 2: Gloock + Anton + Cormorant Garamond itálica + Inter) y Plausible.
+interface Props { title?: string; description?: string; ogImage?: string; jsonLd?: Record<string, any>; preload?: string }
+const {
+  title = 'Velvet — Creative Company',
+  description = 'Estudio creativo premium en Buenos Aires. Film, fotografía, contenido digital y activaciones para Netflix, HBO, Puma, Visa.',
+  ogImage = '/og-image.jpg',
+  jsonLd,
+  preload,
+} = Astro.props;
+const site = Astro.site ?? 'https://velvetcc.com';
+const canonical = new URL(Astro.url.pathname, site).toString();
+const ogImageUrl = new URL(ogImage, site).toString();
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" href="/og-image.jpg" />
+<meta name="theme-color" content="#100D08" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Velvet" />
+<meta property="og:locale" content="es_AR" />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:alt" content="Velvet — Creative Company" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Anton&family=Cormorant+Garamond:ital,wght@1,400..700&family=Inter:wght@300..700&display=swap" rel="stylesheet" />
+{preload && <link rel="preload" as="image" href={preload} />}
+<script type="application/ld+json" set:html={JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Velvet',
+  alternateName: 'Velvet — Creative Company',
+  url: 'https://velvetcc.com',
+  logo: 'https://velvetcc.com/favicon.svg',
+  image: 'https://velvetcc.com/og-image.jpg',
+  email: 'juan.rojas@velvetcc.com',
+  foundingDate: '2018',
+  description,
+  address: { '@type': 'PostalAddress', addressLocality: 'Buenos Aires', addressCountry: 'AR' },
+  sameAs: ['https://www.instagram.com/velvet.creative', 'https://www.linkedin.com/company/velvetcc', 'https://www.youtube.com/@VelvetC.C'],
+})} />
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+<script defer is:inline data-domain="velvetcc.com" src="https://plausible.io/js/script.js"></script>

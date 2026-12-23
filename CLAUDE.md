@@ -1,11 +1,20 @@
 # Velvet — notas de trabajo
 
+## SITIO OFICIAL (desde el 23 dic 2026) = ex versión "Tacto"
+- Home: `src/pages/index.astro`. Proyecto: `src/pages/project/[slug].astro`. 404: `src/pages/404.astro` (terciopelo con 404).
+- Comunes: `src/lib/tacto.ts` (terciopelo WebGL con palabra grabada, se peina), `src/lib/proyector.ts` (piezas con pliegue de tela),
+  `src/components/Marcas.astro` (logos), `src/components/Cabeza.astro` (título, descripción, Open Graph, datos para Google,
+  tipografía Mix 2, Plausible). Datos: `src/data/projects.ts`.
+- Ya no existen Layout.astro ni global.css (eran del sitio viejo). El sitio es sólo en castellano (el viejo tenía ES/EN).
 - Dev: `npm run dev -- --port 4330`. Comparador mobile + desktop: http://localhost:4330/ver (sólo dev; no se publica).
-- Versiones en `src/versiones/<slug>.astro` → `/v/<slug>` (sólo dev). Lista y descripciones: `src/herramientas/versiones.ts`.
-  Al agregar una versión nueva hay que reiniciar el servidor COMPLETO (parar y volver a arrancar): las rutas se registran al arrancar, y el reinicio blando (tocar astro.config) pierde sharp y las fotos dan error 500.
-- La 1 es siempre la Original (`src/pages/index.astro`), intacta.
+- Versiones nuevas: `src/versiones/<slug>.astro` → `/v/<slug>` (sólo dev; los archivos que empiezan con _ no se inyectan),
+  listadas en `src/herramientas/versiones.ts` (la 1 es siempre la Original = el sitio actual). Importan de src/lib y src/components.
+  Al agregar o sacar una versión hay que reiniciar el servidor COMPLETO.
 - `sharp` instalado local con `--no-save` (sin él, en dev no se ven las fotos de los proyectos).
+- Pendientes con Juan: permiso para mostrar los logos de clientes (y oficiales en alta); créditos reales de cada proyecto
+  (los "Por confirmar" no se muestran); el caso de Di María dice "Detalles de métricas — por confirmar con Netflix".
 
+## Historial
 ## 22 dic 2026
 - 2 · Original mejorada (`mejorada.astro` + `_mejorada/` con copia del Layout y del CSS).
 - 3 · Moviola (nueva): mesa de montaje — VELVET, visor con cortes secos, tira con todos los proyectos.
@@ -131,3 +140,6 @@
   OJO al editar drawMask: dos veces un comentario se comió la línea `M.width = …; M.height = …` (la palabra sale borrosa/estirada).
 - Peinado (Pablo: "le da un toque especial"): huella más marcada (.55 → .68 compu, .8 táctil) y en el celular el dedo peina aunque la
   página baje (touchstart/touchmove, porque el navegador corta los pointermove al empezar el scroll).
+- 23 dic: TACTO PASA A SER EL SITIO (Pablo: "esta es la versión de sitio que va a quedar"). Movidos a src/pages, src/lib y
+  src/components; borrados letras.ts (prueba tipográfica), terciopelo.ts, Layout.astro, global.css y la fila Tipografía de /ver.
+  Links internos /project/<slug>, "← Trabajo" → /#trabajo. 404 nueva. Unido a main.

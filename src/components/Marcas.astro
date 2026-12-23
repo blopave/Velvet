@@ -4,8 +4,8 @@
 // (blancos, recortados; se tiñen de crema con mask). Todos con el mismo peso visual: el alto se ajusta según lo ancho del logo.
 // En desktop, al señalar una marca su logo se enciende y de fondo aparece la pieza que Velvet hizo para ella.
 import { getImage } from 'astro:assets';
-import { clients, projects } from '../../data/projects';
-import { getProjectPoster } from '../../utils/projectImages';
+import { clients, projects } from '../data/projects';
+import { getProjectPoster } from '../utils/projectImages';
 
 const ARCHIVO: Record<string, [string, number]> = {   // archivo y proporción (ancho / alto) del logo recortado
   'Netflix': ['netflix', 1111 / 300], 'HBO Max': ['hbo-max', 416 / 300], 'Puma': ['puma', 964 / 300], 'Visa': ['visa', 926 / 300],

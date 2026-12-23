@@ -14,8 +14,6 @@ const versionesDev = {
       if (command !== 'dev') return;
       injectRoute({ pattern: '/ver', entrypoint: './src/herramientas/ver.astro' });
       if (!existsSync('./src/versiones')) return;
-      // la página de cada proyecto con el estilo de Tacto: /v/tacto/<slug>
-      if (existsSync('./src/versiones/_proyecto/[slug].astro')) injectRoute({ pattern: '/v/tacto/[slug]', entrypoint: './src/versiones/_proyecto/[slug].astro' });
       for (const f of readdirSync('./src/versiones')) {
         if (!f.endsWith('.astro') || f.startsWith('_')) continue;
         injectRoute({ pattern: '/v/' + f.replace(/\.astro$/, ''), entrypoint: './src/versiones/' + f });
