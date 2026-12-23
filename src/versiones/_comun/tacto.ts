@@ -9,15 +9,16 @@ export interface OpcionesTacto { y?: number; alto?: number; manual?: boolean }
 
 const VS = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }';
 const FS = `precision highp float;
-uniform vec2 uRes, uL, uE; uniform float uT, uIn, uPress; uniform sampler2D uF, uM;
+uniform vec2 uRes, uL, uE, uS; uniform float uT, uIn, uPress; uniform sampler2D uF, uM;
 float hn(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hn(i), hn(i + vec2(1, 0)), f.x), mix(hn(i + vec2(0, 1)), hn(i + vec2(1, 1)), f.x), f.y); }
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes; vec2 q = vec2(uv.x, 1. - uv.y);
-  float asp = uRes.x / uRes.y;
+  // todo se mide en proporción al ANCHO (la palabra ocupa el ancho): la tela, la luz y el relieve se ven iguales en celular y compu
+  // (antes se medía con el alto: en el celular, angosto y alto, el foco iluminaba toda la tela y se veía plana)
   // la tela apoyada: ondulaciones anchas y lentas
-  vec2 w = vec2(q.x * asp, q.y) * 2.2;
+  vec2 w = q * uRes / (sqrt(uRes.x * uRes.y) * .79) * 2.2;   // ondas redondas del mismo tamaño relativo en celular y compu (antes, en el celular, se estiraban en franjas)
   float h = vn(w + vec2(uT * .03, 0.)) * .6 + vn(w * 2.3 - vec2(0., uT * .02)) * .3;
   vec2 e = vec2(.004, 0.);
   float hx = (vn((w + e.xy * 220.) + vec2(uT * .03, 0.)) - vn((w - e.xy * 220.) + vec2(uT * .03, 0.)));
@@ -32,8 +33,8 @@ void main(){
   float mx = texture2D(uM, q + vec2(px.x, 0.)).r - texture2D(uM, q - vec2(px.x, 0.)).r;
   float my = texture2D(uM, q + vec2(0., px.y)).r - texture2D(uM, q - vec2(0., px.y)).r;
   // luz: un foco cálido que sigue al puntero, con caída suave
-  vec2 L2 = uL - q; L2.x *= asp;
-  float d = length(L2);
+  vec2 L2 = (uL - q) * uS;                       // dirección de la luz respecto de la palabra (el canto de las letras)
+  float d = length((uL - q) * uRes) / (sqrt(uRes.x * uRes.y) * .79);   // el foco: un círculo que abarca la misma porción de pantalla en celular y compu
   float spot = exp(-d * d * 2.6) * 1.15 + .16;
   vec3 L = normalize(vec3(L2 * 1.4, .55));
   float ndl = max(dot(n, L), 0.);
@@ -73,7 +74,7 @@ export function tacto(canvas: HTMLCanvasElement, palabra = 'VELVET', fuente = "8
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = (n: string) => gl.getUniformLocation(pr, n);
-  const uE = U('uE'), uRes = U('uRes'), uL = U('uL'), uT = U('uT'), uIn = U('uIn'), uPress = U('uPress');
+  const uS = U('uS'), uE = U('uE'), uRes = U('uRes'), uL = U('uL'), uT = U('uT'), uIn = U('uIn'), uPress = U('uPress');
   gl.uniform1i(U('uF'), 0); gl.uniform1i(U('uM'), 1);
   const mkTex = (unit: number) => { const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -90,7 +91,8 @@ export function tacto(canvas: HTMLCanvasElement, palabra = 'VELVET', fuente = "8
   let W = 1, H = 1;
   const drawMask = () => {
     // la palabra a la resolución real de la pantalla (antes el tope era 1400: en compu salía estirada y borrosa)
-    const k = Math.min(1, 2880 / Math.max(W, H)); M.width = Math.round(W * k); M.height = Math.round(H * k);
+    // en pantallas chicas, al doble: el canto queda tan fino como en la compu
+    const k = Math.min(2, 2880 / Math.max(W, H)); M.width = Math.round(W * k); M.height = Math.round(H * k);
     mx.fillStyle = '#000'; mx.fillRect(0, 0, M.width, M.height);
     const portrait = M.height > M.width;
     let fs = 100; mx.font = fuente.replace('FS', String(fs));
@@ -136,7 +138,7 @@ export function tacto(canvas: HTMLCanvasElement, palabra = 'VELVET', fuente = "8
           const cx = (px + dx * s / steps) * F.width, cy = (py + dy * s / steps) * F.height;
           const g = fx.createRadialGradient(cx, cy, 0, cx, cy, R);
           const c = `rgba(${Math.round(128 + nx * 127)},${Math.round(128 + ny * 127)},128,`;
-          g.addColorStop(0, c + '0.55)'); g.addColorStop(1, c + '0)');
+          g.addColorStop(0, c + (coarse ? '0.8)' : '0.68)'));   // huella algo más marcada (antes .55): se lee también en pantallas oscuras g.addColorStop(1, c + '0)');
           fx.fillStyle = g; fx.fillRect(cx - R, cy - R, R * 2, R * 2);
         }
       }
@@ -148,6 +150,11 @@ export function tacto(canvas: HTMLCanvasElement, palabra = 'VELVET', fuente = "8
   addEventListener('pointermove', onMove, { passive: true });
   addEventListener('pointerdown', onMove, { passive: true });
   addEventListener('pointerup', onLeave, { passive: true });
+  // en el celular el dedo también peina mientras la página baja (el navegador corta los pointermove al empezar el scroll; los touchmove siguen)
+  const onTouch = (e: TouchEvent) => { const t = e.touches[0]; if (t) brush(t.clientX, t.clientY); };
+  addEventListener('touchstart', (e) => { px = -1; onTouch(e); }, { passive: true });
+  addEventListener('touchmove', onTouch, { passive: true });
+  addEventListener('touchend', onLeave, { passive: true });
   canvas.addEventListener('pointerleave', onLeave);
 
   const t0 = performance.now();
@@ -159,7 +166,8 @@ export function tacto(canvas: HTMLCanvasElement, palabra = 'VELVET', fuente = "8
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     const t = (now - t0) / 1000;
     // sin puntero (o en el celular, quieto): la luz se pasea sola
-    if (now - idleT > 2500) { tlx = .5 + Math.sin(t * .31) * .22; tly = .38 + Math.cos(t * .23) * .12; }
+    // (el recorrido vertical también se mide con el ancho: en el celular no se aleja de la palabra)
+    if (now - idleT > 2500) { const sy = 1.6 * H / W, y0 = op.y ?? (H > W ? .46 : .5); tlx = .5 + Math.sin(t * .31) * .22; tly = y0 + (-.12 + Math.cos(t * .23) * .12) / sy; }
     lx += (tlx - lx) * Math.min(1, dt * 3); ly += (tly - ly) * Math.min(1, dt * 3);
     // el pelo vuelve despacio a su lugar
     fx.fillStyle = 'rgba(128,128,128,0.018)'; fx.fillRect(0, 0, F.width, F.height);
@@ -168,12 +176,12 @@ export function tacto(canvas: HTMLCanvasElement, palabra = 'VELVET', fuente = "8
     const ein = reduce ? 1 : Math.min(1, t / 1.4), e = 1 - Math.pow(1 - ein, 3);
     presionActual += (presionPedida - presionActual) * Math.min(1, dt * 4);
     const pin = op.manual ? presionActual : reduce ? 1 : Math.min(1, Math.max(0, (t - .5) / 1.3)), ep = pin * pin * (3 - 2 * pin);
-    gl!.uniform2f(uRes, W, H); gl!.uniform2f(uL, lx, ly); gl!.uniform1f(uT, reduce ? 3 : t);
+    gl!.uniform2f(uRes, W, H); gl!.uniform2f(uS, 1.6, 1.6 * H / W); gl!.uniform2f(uL, lx, ly); gl!.uniform1f(uT, reduce ? 3 : t);
     gl!.uniform1f(uIn, e); gl!.uniform1f(uPress, ep);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     if (visible && !document.hidden) raf = requestAnimationFrame(draw);
   }
   raf = requestAnimationFrame(draw);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(draw); });
-  return { presion: (k: number) => { presionPedida = Math.max(0, Math.min(1, k)); if (!raf && visible) raf = requestAnimationFrame(draw); }, destruir: () => { alive = false; ro.disconnect(); io.disconnect(); removeEventListener('pointermove', onMove); } };
+  return { presion: (k: number) => { presionPedida = Math.max(0, Math.min(1, k)); if (!raf && visible) raf = requestAnimationFrame(draw); }, destruir: () => { alive = false; ro.disconnect(); io.disconnect(); removeEventListener('pointermove', onMove); removeEventListener('touchmove', onTouch); } };
 }

@@ -111,3 +111,23 @@
   meta description / og:image cuando pase al sitio real.
 - Frase del cierre (Pablo eligió mi recomendación): "Todavía no filmamos *lo mejor.*" (antes "Lo siguiente no debería ser ordinario").
   "no&nbsp;filmamos" con espacio duro → corta "TODAVÍA / NO FILMAMOS"; el partidor de palabras respeta el espacio duro.
+
+## 23 dic 2026
+- PÁGINA DE PROYECTO con estilo Tacto: `src/versiones/_proyecto/[slug].astro` → /v/tacto/<slug> (sólo dev; ruta inyectada en
+  astro.config; los archivos de src/versiones que empiezan con _ no se inyectan como versión). Los títulos del home de Tacto llevan ahí.
+  Recorrido: la pieza a pantalla completa (proyector: respira y sigue al puntero) + título-afiche Anton que sube por renglón,
+  cliente, categoría · año y REPRODUCIR (mismo llamado que Hablemos) → sala oscura con YouTube (Cerrar / Esc / clic afuera) →
+  Créditos o Información (rótulo quieto + filetes, como "Lo que hacemos"), Sinopsis en Cormorant itálica, Case Study 01–03 →
+  vuelve el terciopelo rojo (misma transición progresiva) con SIGUIENTE PROYECTO en contorno que se llena con su película (hover;
+  en celular al llegar) + el mismo pie. Los "Por confirmar" no se muestran. OJO: el caso de Di María trae en el texto
+  "Detalles de métricas — por confirmar con Netflix" (dato de projects.ts, pendiente de Juan).
+- Al pasar Tacto al sitio real: cambiar los links /v/tacto/<slug> → /project/<slug>.
+- Pie en el celular ordenado (Pablo): redes arriba repartidas a lo ancho + filete; abajo chico "© 2026 · Velvet · Buenos Aires, AR"
+  a la izquierda y "blo pa/ ↗" a la derecha. Igual en el home y en la página de proyecto.
+- HOME IGUAL EN CELULAR Y COMPU (Pablo): en tacto.ts la luz y las ondas se medían con el ALTO de la pantalla → en el celular el foco
+  iluminaba toda la tela (plana) y el canto casi no brillaba. Ahora: foco circular y ondas medidos con √(ancho×alto)·.79 (en una
+  compu 1440×900 da exactamente lo de antes), dirección de la luz sobre las letras medida con el ancho (uS = 1.6, 1.6·alto/ancho),
+  recorrido vertical del foco achicado en proporción, y máscara al doble en pantallas chicas (k hasta 2) para que el canto sea igual de fino.
+  OJO al editar drawMask: dos veces un comentario se comió la línea `M.width = …; M.height = …` (la palabra sale borrosa/estirada).
+- Peinado (Pablo: "le da un toque especial"): huella más marcada (.55 → .68 compu, .8 táctil) y en el celular el dedo peina aunque la
+  página baje (touchstart/touchmove, porque el navegador corta los pointermove al empezar el scroll).
