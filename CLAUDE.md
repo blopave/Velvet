@@ -143,3 +143,9 @@
 - 23 dic: TACTO PASA A SER EL SITIO (Pablo: "esta es la versión de sitio que va a quedar"). Movidos a src/pages, src/lib y
   src/components; borrados letras.ts (prueba tipográfica), terciopelo.ts, Layout.astro, global.css y la fila Tipografía de /ver.
   Links internos /project/<slug>, "← Trabajo" → /#trabajo. 404 nueva. Unido a main.
+- OJO: cambiar de rama (git switch) toca astro.config y el servidor se reinicia a medias → /ver da 404. Reiniciar el servidor COMPLETO.
+- Peinado: Pablo NO quiso los ajustes (huella más marcada + dedo que peina al bajar): "funcionaban mejor antes". Vuelto a la huella .55
+  y sólo pointermove. No volver a tocar el peinado sin que lo pida.
+
+- Firma de autor (23 dic): pie del home y de cada proyecto con «Diseñado por ◆ blopa», igual que BeOkey/BassLayer: enlaza a https://www.blopavela.com/?ref=velvet, gema WebGL en public/js/blopa-gema.js (copia idéntica de BeOkey; si cambia allá, copiarla). ACTUALIZADO: Pablo la quiso SOLA al final, grande y centrada (.firma-fin, debajo del pie): «Diseñado por» chico, gema 76px (64 en mobile) sin el nombre aparte (Pablo: el nombre ya está dentro de la gema), gema 88px (76 en mobile); al pasar el mouse crece y brilla. El pie quedó: copyright a la izquierda y redes a la derecha.
+- Redes del pie (23 dic): íconos de trazo fino (Instagram, LinkedIn, YouTube) en crema, dorados al pasar el mouse, con aria-label. Compu: copyright izq / íconos der. Celular: íconos centrados arriba, copyright centrado abajo.
