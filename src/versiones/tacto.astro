@@ -159,8 +159,11 @@ const MAIL = 'juan.rojas@velvetcc.com';
         .hacemos .rot { position:static; margin:0; }
         .sv { font-size:clamp(1.5rem,7.1vw,2.6rem); }
         .cierre h2 { font-size:clamp(2.2rem,10.4vw,3.4rem); }
-        .pieweb { grid-template-columns:1fr; gap:.7rem; }
-        .pieweb > :last-child { justify-self:start; }
+        /* pie en el celular: las redes arriba repartidas a lo ancho; abajo, chico, el año a la izquierda y la firma a la derecha */
+        .pieweb { grid-template-columns:1fr auto; grid-template-areas:"redes redes" "copia firma"; gap:0; padding-top:1.4rem; }
+        .pieweb nav { grid-area:redes; justify-content:space-between; padding-bottom:1.2rem; margin-bottom:1rem; border-bottom:1px solid rgba(244,236,216,.1); color:var(--lt); }
+        .pieweb > span { grid-area:copia; font-size:.56rem; letter-spacing:.18em; }
+        .pieweb > :last-child { grid-area:firma; justify-self:end; font-size:.56rem; letter-spacing:.18em; }
         .credito .ti { filter:url(#contorno-m); font-size:clamp(1.9rem,9.6vw,3.3rem); }   /* ningún título pasa de dos renglones */
         .credito.on .ti { filter:url(#contorno-lleno-m) brightness(1.75) saturate(1.15) contrast(1.05); }
         .pantalla::after { background:linear-gradient(0deg, rgba(10,8,5,.7) 0%, rgba(10,8,5,.5) 50%, rgba(10,8,5,.55) 100%); }
@@ -188,10 +191,10 @@ const MAIL = 'juan.rojas@velvetcc.com';
         <h1 class="sr">Velvet</h1>
       </section>
 
-      <ol class="indice" aria-label="Trabajo">
+      <ol class="indice" id="trabajo" aria-label="Trabajo">
         {piezas.map((p, i) => (
           <li>
-            <a class="credito" href={`/project/${p.slug}`} data-i={i}>
+            <a class="credito" href={`/v/tacto/${p.slug}`} data-i={i}>
               <span class="cl">{p.client}</span>
               <span><span class="ti">{p.title.replace(' — ', '\u00a0— ')}</span><span class="flecha" aria-hidden="true">→</span></span>
               <span class="an">{p.category} &middot; {p.year}</span>
